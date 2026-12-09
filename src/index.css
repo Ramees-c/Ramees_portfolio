@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-orange: #F4511E;
+    --color-orange-hover: #E04312;
+    --color-black: #101010;
+    --color-white: #FFFFFF;
+    --color-light: #F7F7F7;
+    --color-muted: #777777;
+    --color-border: #E6E6E6;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: auto;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #FFFFFF;
+    color: #101010;
+    overflow-x: clip;
+  }
+
+  section[id] {
+    scroll-margin-top: 4rem;
+  }
+
+  @media (min-width: 768px) {
+    section[id] {
+      scroll-margin-top: 4.5rem;
+    }
+  }
+}
+
+/* Custom editorial utilities */
+.editorial-heading {
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+}
+
+.editorial-sub {
+  letter-spacing: -0.02em;
+}
+
+/* Cross-browser mobile viewport & aspect-ratio fallbacks */
+.hero-canvas {
+  min-height: max(640px, 100vh);
+  min-height: max(640px, 100svh);
+}
+
+.hero-portrait-frame {
+  max-height: 64vh;
+  max-height: 64svh;
+}
+
+.hero-bg-wordmark {
+  font-size: clamp(3.75rem, 19.5vw, 18rem);
+  font-size: 21.5cqw;
+  font-synthesis: none;
+  font-kerning: normal;
+  font-variant-ligatures: none;
+}
+
+@media (min-width: 768px) {
+  .hero-canvas {
+    min-height: 92vh;
+    min-height: 92svh;
+  }
+
+  .hero-portrait-frame {
+    max-height: 76vh;
+    max-height: 76svh;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-canvas {
+    min-height: 95vh;
+    min-height: 95svh;
+  }
+}
+
+@supports not (aspect-ratio: 5 / 6) {
+  .about-portrait-frame {
+    height: 0;
+    padding-bottom: 120%;
+  }
+
+  .hero-portrait-frame {
+    height: 58vh;
+    height: 58svh;
+  }
+
+  .service-image-frame {
+    height: 175px;
+  }
+}
+
+/* Smooth custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7F7F7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CCCCCC;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #F4511E;
+}
