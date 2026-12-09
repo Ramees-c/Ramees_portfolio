@@ -80,8 +80,7 @@ export default function Process() {
                 delay: idx * 0.1,
                 ease: EASE_EDITORIAL,
               }}
-              whileHover={{ y: -6 }}
-              transition={SPRING_GENTLE}
+              whileHover={{ y: -6, transition: SPRING_GENTLE }}
               className="group bg-[#181818] border border-white/10 hover:border-[#F4511E]/70 rounded-md p-5 sm:p-6 xl:p-7 min-h-[210px] sm:min-h-[250px] lg:min-h-[280px] flex flex-col justify-between transition-colors duration-300"
             >
               <div className="flex items-start justify-between">
