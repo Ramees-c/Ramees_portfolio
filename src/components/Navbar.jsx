@@ -96,8 +96,8 @@ export default function Navbar({ onOpenMenu, isMenuOpen, ready = true }) {
                       ? 'text-[#F4511E]'
                       : 'text-white'
                     : scrolled
-                      ? 'text-[#101010]/75 hover:text-[#F4511E]'
-                      : 'text-white/80 hover:text-white'
+                      ? 'text-[#101010]/75 hover:text-[#F4511E] active:text-[#F4511E]'
+                      : 'text-white/80 hover:text-white active:text-white'
                 }`}
               >
                 {link.label}
@@ -125,12 +125,12 @@ export default function Navbar({ onOpenMenu, isMenuOpen, ready = true }) {
           className="group relative w-10 h-10 flex flex-col items-end justify-center gap-1.5 cursor-pointer focus:outline-none"
         >
           <span
-            className={`block h-[2px] w-7 transition-all duration-300 group-hover:w-8 ${
+            className={`block h-[2px] w-7 transition-all duration-300 group-hover:w-8 group-active:w-8 ${
               scrolled ? 'bg-[#101010]' : 'bg-white'
             }`}
           />
           <span
-            className={`block h-[2px] w-5 transition-all duration-300 group-hover:w-8 ${
+            className={`block h-[2px] w-5 transition-all duration-300 group-hover:w-8 group-active:w-8 ${
               scrolled ? 'bg-[#101010]' : 'bg-white'
             }`}
           />

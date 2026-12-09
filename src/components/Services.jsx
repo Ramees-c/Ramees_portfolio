@@ -8,7 +8,8 @@ import {
 } from 'motion/react';
 import AnimatedText from './AnimatedText';
 import { servicesData } from '../data/services';
-import { EASE_EDITORIAL, VIEWPORT_ONCE, fadeUp } from '../utils/motionVariants';
+import { EASE_EDITORIAL, fadeUp } from '../utils/motionVariants';
+import { useReliableInView } from '../hooks/useReliableInView';
 
 const CARD_THEMES = [
   {
@@ -54,9 +55,10 @@ function ServiceStackCard({
   index,
   total,
   stackProgress,
-  isHovered,
+  isActive,
   onHoverStart,
   onHoverEnd,
+  onTapToggle,
   prefersReducedMotion,
 }) {
   const markerRef = useRef(null);
@@ -66,15 +68,15 @@ function ServiceStackCard({
   });
 
   const smoothEnter = useSpring(rawEnterProgress, {
-    stiffness: 65,
-    damping: 22,
-    mass: 0.9,
+    stiffness: 120,
+    damping: 24,
+    mass: 0.6,
   });
 
-  const enterY = useTransform(smoothEnter, [0, 1], [64, 0]);
+  const enterY = useTransform(smoothEnter, [0, 1], [40, 0]);
   const enterScale = useTransform(smoothEnter, [0, 1], [0.975, 1]);
-  const enterOpacity = useTransform(smoothEnter, [0, 1], [0.82, 1]);
-  const imageScale = useTransform(smoothEnter, [0, 1], [1.1, 1]);
+  const enterOpacity = useTransform(smoothEnter, [0, 1], [0.88, 1]);
+  const imageScale = useTransform(smoothEnter, [0, 1], [1.08, 1]);
 
   const isLast = index === total - 1;
   const startCover = Math.min(index * 0.34, 0.95);
@@ -113,8 +115,8 @@ function ServiceStackCard({
           '--stack-index': index,
           zIndex: index + 1,
         }}
-        className={`sticky top-[calc(68px+var(--stack-index)*28px)] sm:top-[calc(76px+var(--stack-index)*34px)] md:top-[calc(84px+var(--stack-index)*40px)] ${
-          isLast ? '' : 'mb-[26vh] sm:mb-[32vh] md:mb-[38vh]'
+        className={`sticky top-[calc(68px+var(--stack-index)*24px)] sm:top-[calc(76px+var(--stack-index)*32px)] md:top-[calc(84px+var(--stack-index)*40px)] ${
+          isLast ? '' : 'service-stack-gap'
         }`}
       >
         <motion.div
@@ -128,6 +130,7 @@ function ServiceStackCard({
           <motion.article
             onMouseEnter={onHoverStart}
             onMouseLeave={onHoverEnd}
+            onClick={onTapToggle}
             style={
               !isLast && !prefersReducedMotion
                 ? { scale: stackScale, y: stackY }
@@ -151,7 +154,7 @@ function ServiceStackCard({
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
                   className={`w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0 transition-transform duration-300 ${
-                    isHovered ? 'scale-125' : ''
+                    isActive ? 'scale-125' : ''
                   }`}
                 />
                 <span className="text-[11px] font-bold tracking-widest shrink-0">
@@ -171,7 +174,13 @@ function ServiceStackCard({
             <div className="p-4 sm:p-6 md:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 md:gap-8 lg:gap-10 items-center">
               {/* Left: Title, Description & Tags */}
               <div className="md:col-span-6 lg:col-span-6 space-y-3 sm:space-y-4">
-                <h3 className="text-lg sm:text-2xl lg:text-3xl font-extrabold uppercase tracking-tight leading-tight transition-colors duration-300 group-hover:text-[#F4511E]">
+                <h3
+                  className={`text-lg sm:text-2xl lg:text-3xl font-extrabold uppercase tracking-tight leading-tight transition-colors duration-300 ${
+                    isActive
+                      ? 'text-[#F4511E]'
+                      : 'group-hover:text-[#F4511E] group-active:text-[#F4511E]'
+                  }`}
+                >
                   {service.title}
                 </h3>
 
@@ -207,8 +216,9 @@ function ServiceStackCard({
                     <motion.img
                       src={service.image}
                       alt={service.alt}
+                      loading="lazy"
                       decoding="async"
-                      animate={{ scale: isHovered ? 1.05 : 1 }}
+                      animate={{ scale: isActive ? 1.05 : 1 }}
                       transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
                       className="w-full h-full object-cover"
                     />
@@ -225,18 +235,21 @@ function ServiceStackCard({
 
 export default function Services() {
   const [hoveredId, setHoveredId] = useState(null);
+  const [tappedId, setTappedId] = useState(null);
+  const headerRef = useRef(null);
   const stackRef = useRef(null);
+  const isHeaderVisible = useReliableInView(headerRef);
   const prefersReducedMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: stackRef,
-    offset: ['start 12%', 'end end'],
+    offset: ['start 12%', 'end 78%'],
   });
 
   const smoothStackProgress = useSpring(scrollYProgress, {
-    stiffness: 70,
-    damping: 22,
-    mass: 0.85,
+    stiffness: 110,
+    damping: 24,
+    mass: 0.7,
   });
 
   return (
@@ -246,13 +259,15 @@ export default function Services() {
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14 md:mb-20">
+        <div
+          ref={headerRef}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14 md:mb-20"
+        >
           <div className="max-w-3xl">
             <motion.div
               variants={fadeUp}
               initial="hidden"
-              whileInView="visible"
-              viewport={VIEWPORT_ONCE}
+              animate={isHeaderVisible ? 'visible' : 'hidden'}
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F7F7F7] border border-[#E6E6E6] mb-6"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#F4511E]" />
@@ -274,8 +289,7 @@ export default function Services() {
             variants={fadeUp}
             custom={0.1}
             initial="hidden"
-            whileInView="visible"
-            viewport={VIEWPORT_ONCE}
+            animate={isHeaderVisible ? 'visible' : 'hidden'}
             className="text-xs sm:text-sm font-medium uppercase tracking-wider text-[#666666] max-w-sm leading-relaxed"
           >
             CUSTOM WEB SOLUTIONS COVERING RESPONSIVE FRONTENDS, SCALABLE BACKEND APIS, AND DESIGN-TO-CODE EXECUTION.
@@ -283,7 +297,7 @@ export default function Services() {
         </div>
 
         {/* Sticky Layered Stacking Cards */}
-        <div ref={stackRef} className="relative">
+        <div ref={stackRef} className="relative pb-12 sm:pb-20 md:pb-28">
           {servicesData.map((service, index) => (
             <ServiceStackCard
               key={service.id}
@@ -291,9 +305,12 @@ export default function Services() {
               index={index}
               total={servicesData.length}
               stackProgress={smoothStackProgress}
-              isHovered={hoveredId === service.id}
+              isActive={hoveredId === service.id || tappedId === service.id}
               onHoverStart={() => setHoveredId(service.id)}
               onHoverEnd={() => setHoveredId(null)}
+              onTapToggle={() =>
+                setTappedId((prev) => (prev === service.id ? null : service.id))
+              }
               prefersReducedMotion={Boolean(prefersReducedMotion)}
             />
           ))}

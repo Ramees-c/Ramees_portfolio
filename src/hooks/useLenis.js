@@ -57,7 +57,7 @@ export function scrollToTarget(targetId) {
     if (window.__lenis) {
       window.__lenis.scrollTo(0, { immediate: true, force: true });
     } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
     return;
   }
@@ -76,9 +76,9 @@ export function scrollToTarget(targetId) {
       force: true,
     });
   } else if (scrollMargin) {
-    element.scrollIntoView({ behavior: 'instant', block: 'start' });
+    element.scrollIntoView({ behavior: 'auto', block: 'start' });
   } else {
     const top = element.getBoundingClientRect().top + window.scrollY + navOffset;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
   }
 }

@@ -5,23 +5,10 @@ import {
   FaGithub,
   FaLinkedinIn,
   FaWhatsapp,
-  FaReact,
-  FaPython,
-  FaLaravel,
 } from "react-icons/fa";
-import { SiNextdotjs, SiDjango, SiTailwindcss } from "react-icons/si";
 import heroPortrait from "../assets/images/hero-portrait.png";
 import { EASE_EDITORIAL, SPRING_SNAPPY } from "../utils/motionVariants";
 import { scrollToTarget } from "../hooks/useLenis";
-
-const HERO_STACK = [
-  { label: "React", Icon: FaReact },
-  { label: "Next.js", Icon: SiNextdotjs },
-  { label: "Django", Icon: SiDjango },
-  { label: "Laravel", Icon: FaLaravel },
-  { label: "Python", Icon: FaPython },
-  { label: "Tailwind", Icon: SiTailwindcss },
-];
 
 export default function Hero({ ready = true }) {
   const heroRef = useRef(null);
@@ -38,12 +25,11 @@ export default function Hero({ ready = true }) {
 
   const bgTextY = useTransform(smoothProgress, [0, 1], ["0%", "20%"]);
   const portraitY = useTransform(smoothProgress, [0, 1], ["0%", "9%"]);
-  const floatingCardY = useTransform(smoothProgress, [0, 1], ["0%", "-14%"]);
 
   return (
     <section id="hero" ref={heroRef} className="relative overflow-hidden">
       {/* Vibrant Orange Editorial Hero Canvas */}
-      <div className="hero-canvas relative bg-gradient-to-br from-[#FF5E2B] via-[#F4511E] to-[#DC3C0B] text-white pt-20 pb-6 sm:pt-24 sm:pb-10 md:pt-28 md:pb-14 flex flex-col justify-between">
+      <div className="hero-canvas relative bg-[#F4511E] bg-linear-to-br/srgb from-[#FF5E2B] via-[#F4511E] to-[#DC3C0B] text-white pt-20 pb-6 sm:pt-24 sm:pb-10 md:pt-28 md:pb-14 flex flex-col justify-between">
         {/* Subtle Architectural Column Grid Lines */}
         <div
           aria-hidden="true"
@@ -86,30 +72,33 @@ export default function Hero({ ready = true }) {
         {/* Central Portrait Image (Anchored to Bottom Across All Screens) */}
         <motion.div
           style={{ y: portraitY }}
-          initial={{ opacity: 0, y: 36, scale: 0.97 }}
-          animate={
-            ready
-              ? { opacity: 1, y: 0, scale: 1 }
-              : { opacity: 0, y: 36, scale: 0.97 }
-          }
-          transition={{ duration: 0.9, delay: 0.1, ease: EASE_EDITORIAL }}
           className="absolute inset-x-0 bottom-0 mx-auto w-[88%] max-w-[380px] sm:w-[74%] sm:max-w-[410px] md:w-[46%] md:max-w-[400px] lg:w-[42%] lg:max-w-[480px] xl:max-w-[510px] z-10 pointer-events-none will-change-transform"
         >
-          <div className="hero-portrait-frame relative aspect-[5/6] w-full overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 36, scale: 0.97 }}
+            animate={
+              ready
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { opacity: 0, y: 36, scale: 0.97 }
+            }
+            transition={{ duration: 0.9, delay: 0.1, ease: EASE_EDITORIAL }}
+            className="hero-portrait-frame relative aspect-[5/6] w-full overflow-hidden will-change-transform"
+          >
             <img
               src={heroPortrait}
               alt="Ramees C — Full Stack Developer portrait"
               loading="eager"
+              fetchPriority="high"
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover object-top drop-shadow-2xl"
             />
-          </div>
+          </motion.div>
         </motion.div>
 
         {/* Mobile Bottom Scrim for Headline & CTA Legibility */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#C93306]/90 via-[#E84514]/55 to-transparent z-[15] md:hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-linear-to-t/srgb from-[#C93306]/90 via-[#E84514]/55 to-transparent z-[15] md:hidden"
         />
 
         {/* Foreground Content Grid */}
@@ -161,7 +150,7 @@ export default function Hero({ ready = true }) {
                     whileHover={{ y: -2, scale: 1.08 }}
                     whileTap={{ scale: 0.92 }}
                     transition={SPRING_SNAPPY}
-                    className="w-8 h-8 rounded-full border border-white/25 bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white hover:text-[#F4511E] transition-colors duration-200"
+                    className="w-8 h-8 rounded-full border border-white/25 bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white hover:text-[#F4511E] active:bg-white active:text-[#F4511E] transition-colors duration-200"
                   >
                     <Icon className="w-3.5 h-3.5" />
                   </motion.a>
@@ -215,7 +204,7 @@ export default function Hero({ ready = true }) {
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING_SNAPPY}
-                className="group w-full sm:max-w-[320px] md:max-w-[290px] lg:max-w-[320px] bg-[#101010] text-white p-2.5 sm:p-3 rounded-md shadow-2xl flex items-center justify-between gap-3 sm:gap-4 hover:bg-[#1a1a1a] transition-colors cursor-pointer"
+                className="group w-full sm:max-w-[320px] md:max-w-[290px] lg:max-w-[320px] bg-[#101010] text-white p-2.5 sm:p-3 rounded-md shadow-2xl flex items-center justify-between gap-3 sm:gap-4 hover:bg-[#1a1a1a] active:bg-[#1a1a1a] transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-3 text-left min-w-0">
                   <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-sm overflow-hidden shrink-0 bg-[#F4511E]">
@@ -240,7 +229,7 @@ export default function Hero({ ready = true }) {
                   </div>
                 </div>
 
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-sm bg-white text-[#101010] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:bg-[#F4511E] group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-sm bg-white text-[#101010] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:bg-[#F4511E] group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-active:bg-[#F4511E] group-active:text-white group-active:translate-x-0.5 group-active:-translate-y-0.5">
                   <ArrowUpRight className="w-4 h-4" />
                 </div>
               </motion.button>

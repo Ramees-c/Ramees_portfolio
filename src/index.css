@@ -2,6 +2,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --color-orange: #F4511E;
     --color-orange-hover: #E04312;
     --color-black: #101010;
@@ -97,6 +98,106 @@
   .service-image-frame {
     height: 175px;
   }
+}
+
+/* MobileMenu & Project Modal vh/dvh fallbacks */
+.mobile-menu-grid {
+  padding-top: clamp(0.75rem, 2.5vh, 2.5rem);
+  padding-bottom: clamp(0.75rem, 2.5vh, 2.5rem);
+  padding-top: clamp(0.75rem, 2.5dvh, 2.5rem);
+  padding-bottom: clamp(0.75rem, 2.5dvh, 2.5rem);
+}
+
+.mobile-menu-item {
+  padding-top: clamp(0.45rem, 1.15vh, 0.95rem);
+  padding-bottom: clamp(0.45rem, 1.15vh, 0.95rem);
+  padding-top: clamp(0.45rem, 1.15dvh, 0.95rem);
+  padding-bottom: clamp(0.45rem, 1.15dvh, 0.95rem);
+}
+
+.mobile-menu-label {
+  font-size: clamp(1.2rem, min(5.5vw, 3vh), 1.75rem);
+  font-size: clamp(1.2rem, min(5.5vw, 3dvh), 1.75rem);
+}
+
+@media (min-width: 768px) {
+  .mobile-menu-label {
+    font-size: clamp(1.45rem, min(3.8vw, 4.6vh), 3.125rem);
+    font-size: clamp(1.45rem, min(3.8vw, 4.6dvh), 3.125rem);
+  }
+}
+
+.project-modal-panel {
+  max-height: 84vh;
+  max-height: 84dvh;
+}
+
+@media (min-width: 640px) {
+  .project-modal-panel {
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+}
+
+.project-modal-media {
+  max-height: 60vh;
+  max-height: 60dvh;
+}
+
+.service-stack-gap {
+  margin-bottom: 24vh;
+  margin-bottom: 24svh;
+}
+
+@media (min-width: 640px) {
+  .service-stack-gap {
+    margin-bottom: 30vh;
+    margin-bottom: 30svh;
+  }
+}
+
+@media (min-width: 768px) {
+  .service-stack-gap {
+    margin-bottom: 36vh;
+    margin-bottom: 36svh;
+  }
+}
+
+/* Fallback for older mobile WebViews lacking individual transform properties */
+@supports not (translate: 0) {
+  .-translate-x-1\/2 {
+    transform: translateX(-50%);
+  }
+
+  .-translate-y-1\/2 {
+    transform: translateY(-50%);
+  }
+
+  .scale-125 {
+    transform: scale(1.25);
+  }
+}
+
+/* Tech stack icon brand colors across desktop hover & mobile touch */
+.tech-skill-icon {
+  color: #777777;
+}
+
+@media (hover: hover) {
+  .group:hover .tech-skill-icon {
+    color: var(--skill-color, #F4511E);
+  }
+}
+
+@media (hover: none) {
+  .tech-skill-icon {
+    color: var(--skill-color, #777777);
+  }
+}
+
+.group:active .tech-skill-icon,
+.group[data-active="true"] .tech-skill-icon {
+  color: var(--skill-color, #F4511E);
 }
 
 /* Smooth custom scrollbar */

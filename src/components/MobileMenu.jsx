@@ -74,7 +74,7 @@ export default function MobileMenu({ isOpen, onClose }) {
               type="button"
               onClick={onClose}
               aria-label="Close navigation menu"
-              className="w-10 h-10 flex items-center justify-center rounded-full border border-white/15 hover:border-[#F4511E] hover:bg-[#F4511E] transition-colors duration-200 cursor-pointer"
+              className="w-10 h-10 flex items-center justify-center rounded-full border border-white/15 hover:border-[#F4511E] hover:bg-[#F4511E] active:border-[#F4511E] active:bg-[#F4511E] transition-colors duration-200 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -86,7 +86,7 @@ export default function MobileMenu({ isOpen, onClose }) {
             className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col"
           >
             {/* Main Content Grid */}
-            <div className="max-w-[1440px] w-full mx-auto my-auto px-4 sm:px-8 lg:px-12 py-[clamp(0.75rem,2.5dvh,2.5rem)] grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 md:gap-8 lg:gap-12">
+            <div className="mobile-menu-grid max-w-[1440px] w-full mx-auto my-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 md:gap-8 lg:gap-12">
               {/* Left Column: Giant Nav Links */}
               <nav className="md:col-span-7 flex flex-col">
                 {OVERLAY_LINKS.map((item, index) => (
@@ -101,12 +101,12 @@ export default function MobileMenu({ isOpen, onClose }) {
                       delay: 0.14 + index * 0.06,
                       ease: EASE_EDITORIAL,
                     }}
-                    className="group flex items-center justify-between py-[clamp(0.45rem,1.15dvh,0.95rem)] border-b border-white/10 text-left cursor-pointer"
+                    className="mobile-menu-item group flex items-center justify-between border-b border-white/10 text-left cursor-pointer"
                   >
-                    <span className="text-[clamp(1.2rem,min(5.5vw,3dvh),1.75rem)] md:text-[clamp(1.45rem,min(3.8vw,4.6dvh),3.125rem)] leading-[1.08] font-extrabold tracking-tight uppercase transition-all duration-300 group-hover:text-[#F4511E] group-hover:translate-x-2 sm:group-hover:translate-x-3">
+                    <span className="mobile-menu-label leading-[1.08] font-extrabold tracking-tight uppercase transition-all duration-300 group-hover:text-[#F4511E] group-hover:translate-x-2 sm:group-hover:translate-x-3 group-active:text-[#F4511E] group-active:translate-x-2 sm:group-active:translate-x-3">
                       {item.label}
                     </span>
-                    <Plus className="w-5 h-5 sm:w-6 sm:h-6 text-white/40 shrink-0 transition-all duration-300 group-hover:text-[#F4511E] group-hover:rotate-90" />
+                    <Plus className="w-5 h-5 sm:w-6 sm:h-6 text-white/40 shrink-0 transition-all duration-300 group-hover:text-[#F4511E] group-hover:rotate-90 group-active:text-[#F4511E] group-active:rotate-90" />
                   </motion.button>
                 ))}
               </nav>
@@ -125,7 +125,7 @@ export default function MobileMenu({ isOpen, onClose }) {
                     </p>
                     <a
                       href="tel:+918086842985"
-                      className="text-base sm:text-lg lg:text-2xl font-semibold hover:text-[#F4511E] transition-colors whitespace-nowrap"
+                      className="text-base sm:text-lg lg:text-2xl font-semibold hover:text-[#F4511E] active:text-[#F4511E] transition-colors whitespace-nowrap"
                     >
                       +91 8086842985
                     </a>
@@ -137,7 +137,7 @@ export default function MobileMenu({ isOpen, onClose }) {
                     </p>
                     <a
                       href="mailto:rameesc985@gmail.com"
-                      className="text-base sm:text-lg lg:text-2xl font-semibold hover:text-[#F4511E] transition-colors break-all"
+                      className="text-base sm:text-lg lg:text-2xl font-semibold hover:text-[#F4511E] active:text-[#F4511E] transition-colors break-all"
                     >
                       rameesc985@gmail.com
                     </a>
@@ -160,7 +160,7 @@ export default function MobileMenu({ isOpen, onClose }) {
                       href={social.href}
                       target={social.href.startsWith('http') ? '_blank' : undefined}
                       rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="inline-flex items-center gap-1 text-sm font-medium text-white/70 hover:text-[#F4511E] transition-colors"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-white/70 hover:text-[#F4511E] active:text-[#F4511E] transition-colors"
                     >
                       {social.name}
                       <ArrowUpRight className="w-3.5 h-3.5" />

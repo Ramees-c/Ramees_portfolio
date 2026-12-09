@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { useRef } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { Layers, ShieldCheck, Cpu, Code2 } from "lucide-react";
 import aboutPortrait from "../assets/images/about-portrait.jpg";
 import AnimatedText from "./AnimatedText";
-import { VIEWPORT_ONCE, SPRING_SNAPPY, fadeUp } from "../utils/motionVariants";
+import { SPRING_SNAPPY, fadeUp } from "../utils/motionVariants";
+import { useReliableInView } from "../hooks/useReliableInView";
 
 const CORE_PILLARS = [
   {
@@ -30,37 +31,12 @@ const CORE_PILLARS = [
 
 export default function Experience() {
   const prefersReducedMotion = useReducedMotion();
+  const eyebrowRef = useRef(null);
   const portraitRef = useRef(null);
-  const isPortraitInView = useInView(portraitRef, {
-    once: true,
-    amount: "some",
-  });
-  const [fallbackRevealed, setFallbackRevealed] = useState(false);
-
-  // Fallback for mobile browsers/webviews if programmatic scroll skips IntersectionObserver
-  useEffect(() => {
-    if (prefersReducedMotion || isPortraitInView || fallbackRevealed)
-      return undefined;
-
-    const checkVisibility = () => {
-      const el = portraitRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
-        setFallbackRevealed(true);
-      }
-    };
-
-    const timer = window.setTimeout(checkVisibility, 250);
-    window.addEventListener("scroll", checkVisibility, { passive: true });
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("scroll", checkVisibility);
-    };
-  }, [prefersReducedMotion, isPortraitInView, fallbackRevealed]);
-
-  const isPortraitRevealed =
-    Boolean(prefersReducedMotion) || isPortraitInView || fallbackRevealed;
+  const bioRef = useRef(null);
+  const isEyebrowVisible = useReliableInView(eyebrowRef);
+  const isPortraitRevealed = useReliableInView(portraitRef);
+  const isBioVisible = useReliableInView(bioRef);
 
   return (
     <section
@@ -70,10 +46,10 @@ export default function Experience() {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         {/* Eyebrow Pill */}
         <motion.div
+          ref={eyebrowRef}
           variants={fadeUp}
           initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
+          animate={isEyebrowVisible ? "visible" : "hidden"}
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E6E6E6] mb-6"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#F4511E]" />
@@ -124,7 +100,7 @@ export default function Experience() {
                     alt="Ramees C — Full Stack Developer editorial studio portrait"
                     loading="eager"
                     decoding="async"
-                    className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
+                    className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105 active:scale-105"
                   />
                 </motion.div>
 
@@ -149,7 +125,7 @@ export default function Experience() {
                         times: [0, 0.08, 0.82, 1],
                         ease: "linear",
                       }}
-                      className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#F4511E] to-transparent"
+                      className="absolute inset-x-0 top-0 h-[2px] bg-linear-to-r/srgb from-transparent via-[#F4511E] to-transparent"
                     />
                   </motion.div>
                 )}
@@ -177,13 +153,12 @@ export default function Experience() {
           </div>
 
           {/* Right Bio & Deep Content */}
-          <div className="lg:col-span-6 flex flex-col justify-start gap-8">
+          <div ref={bioRef} className="lg:col-span-6 flex flex-col justify-start gap-8">
             <motion.div
               variants={fadeUp}
               custom={0.1}
               initial="hidden"
-              whileInView="visible"
-              viewport={VIEWPORT_ONCE}
+              animate={isBioVisible ? "visible" : "hidden"}
               className="space-y-4"
             >
               <h3 className="text-base sm:text-lg font-bold uppercase tracking-tight text-[#101010] leading-snug">
@@ -209,13 +184,13 @@ export default function Experience() {
                     variants={fadeUp}
                     custom={0.08 * (idx + 1)}
                     initial="hidden"
-                    whileInView="visible"
-                    viewport={VIEWPORT_ONCE}
+                    animate={isBioVisible ? "visible" : "hidden"}
                     whileHover={{ y: -4 }}
+                    whileTap={{ scale: 0.985 }}
                     transition={SPRING_SNAPPY}
-                    className="group p-4 bg-white border border-[#E6E6E6] rounded-sm hover:border-[#F4511E]/60 hover:shadow-md transition-all duration-200"
+                    className="group p-4 bg-white border border-[#E6E6E6] rounded-sm hover:border-[#F4511E]/60 active:border-[#F4511E]/60 hover:shadow-md active:shadow-md transition-all duration-200"
                   >
-                    <div className="w-8 h-8 rounded-xs bg-[#F4511E]/10 text-[#F4511E] group-hover:bg-[#F4511E] group-hover:text-white flex items-center justify-center mb-3 transition-colors duration-200">
+                    <div className="w-8 h-8 rounded-xs bg-[#F4511E]/10 text-[#F4511E] group-hover:bg-[#F4511E] group-hover:text-white group-active:bg-[#F4511E] group-active:text-white flex items-center justify-center mb-3 transition-colors duration-200">
                       <Icon className="w-4 h-4" />
                     </div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-[#101010] mb-1.5">

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUpRight, X } from 'lucide-react';
 import AnimatedText from './AnimatedText';
@@ -6,30 +6,34 @@ import { projectsData } from '../data/projects';
 import {
   EASE_EDITORIAL,
   SPRING_GENTLE,
-  VIEWPORT_ONCE,
   fadeUp,
   imageClipReveal,
 } from '../utils/motionVariants';
+import { useReliableInView } from '../hooks/useReliableInView';
 
 function ProjectCard({ project, delay = 0, onSelect }) {
+  const cardRef = useRef(null);
+  const isVisible = useReliableInView(cardRef);
+
   return (
     <motion.article
+      ref={cardRef}
       variants={imageClipReveal}
       custom={delay}
       initial="hidden"
-      whileInView="visible"
-      viewport={VIEWPORT_ONCE}
+      animate={isVisible ? 'visible' : 'hidden'}
       whileHover={{ y: -6, transition: SPRING_GENTLE }}
       whileTap={{ scale: 0.985 }}
       onClick={() => onSelect(project)}
-      className="group cursor-pointer bg-white p-2.5 sm:p-3 rounded-sm border border-[#E6E6E6]/80 shadow-2xs hover:shadow-xl hover:border-[#F4511E]/40 transition-shadow duration-300 flex flex-col h-full w-full"
+      className="group cursor-pointer bg-white p-2.5 sm:p-3 rounded-sm border border-[#E6E6E6]/80 shadow-2xs hover:shadow-xl active:shadow-xl hover:border-[#F4511E]/40 active:border-[#F4511E]/40 transition-shadow duration-300 flex flex-col h-full w-full"
     >
       <div className="relative w-full overflow-hidden rounded-xs bg-[#F4511E]/10">
         <img
           src={project.image}
           alt={project.alt}
+          loading="lazy"
           decoding="async"
-          className="w-full h-auto block transition-transform duration-700 ease-out group-hover:scale-105"
+          className="w-full h-auto block transition-transform duration-700 ease-out group-hover:scale-105 group-active:scale-105"
         />
 
         {/* Subtle Hover Pill */}
@@ -44,7 +48,7 @@ function ProjectCard({ project, delay = 0, onSelect }) {
       <div className="pt-3 pb-1 px-1 flex items-center justify-between bg-white mt-auto">
         <div className="flex items-center gap-2 min-w-0 pr-2">
           <span className="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0" />
-          <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wide text-[#101010] group-hover:text-[#F4511E] transition-colors truncate">
+          <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wide text-[#101010] group-hover:text-[#F4511E] group-active:text-[#F4511E] transition-colors truncate">
             {project.name}
           </h3>
         </div>
@@ -58,6 +62,8 @@ function ProjectCard({ project, delay = 0, onSelect }) {
 
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const eyebrowRef = useRef(null);
+  const isEyebrowVisible = useReliableInView(eyebrowRef);
 
   useEffect(() => {
     if (!selectedProject) return undefined;
@@ -81,10 +87,10 @@ export default function Projects() {
         {/* Section Header */}
         <div className="mb-10 sm:mb-12 md:mb-16">
           <motion.div
+            ref={eyebrowRef}
             variants={fadeUp}
             initial="hidden"
-            whileInView="visible"
-            viewport={VIEWPORT_ONCE}
+            animate={isEyebrowVisible ? 'visible' : 'hidden'}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E6E6E6] mb-5"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[#F4511E]" />
@@ -138,7 +144,7 @@ export default function Projects() {
                 setSelectedProject(null);
               }}
               aria-label="Close project preview"
-              className="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 w-10 h-10 rounded-full bg-[#101010]/85 border border-white/20 text-white shadow-lg flex items-center justify-center hover:bg-[#F4511E] hover:border-[#F4511E] transition-colors cursor-pointer"
+              className="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 w-10 h-10 rounded-full bg-[#101010]/85 border border-white/20 text-white shadow-lg flex items-center justify-center hover:bg-[#F4511E] hover:border-[#F4511E] active:bg-[#F4511E] active:border-[#F4511E] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -152,13 +158,13 @@ export default function Projects() {
               exit={{ opacity: 0, y: 16, scale: 0.97 }}
               transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-md max-w-2xl w-full max-h-[84dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl my-auto"
+              className="project-modal-panel bg-white rounded-md max-w-2xl w-full overflow-y-auto shadow-2xl my-auto"
             >
               <div className="relative bg-[#F4511E]/10 shrink-0 flex items-center justify-center">
                 <img
                   src={selectedProject.image}
                   alt={selectedProject.alt}
-                  className="w-auto h-auto max-w-full max-h-[60dvh] block mx-auto"
+                  className="project-modal-media w-auto h-auto max-w-full block mx-auto"
                 />
               </div>
               <div className="p-5 sm:p-8 space-y-3.5 sm:space-y-4">

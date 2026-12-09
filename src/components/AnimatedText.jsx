@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { motion } from 'motion/react';
-import { EASE_EDITORIAL, VIEWPORT_ONCE } from '../utils/motionVariants';
+import { EASE_EDITORIAL } from '../utils/motionVariants';
+import { useReliableInView } from '../hooks/useReliableInView';
 
 /**
  * Editorial masked word-by-word reveal for oversized headings and statements.
@@ -15,6 +17,10 @@ export default function AnimatedText({
   immediate = false,
   ready = true,
 }) {
+  const containerRef = useRef(null);
+  const isInView = useReliableInView(containerRef, { disabled: immediate });
+  const shouldReveal = immediate ? ready : isInView;
+
   const Component = motion[as] || motion.h2;
   const words = text.split(' ');
   const mutedSet = new Set(mutedWords.map((w) => w.toLowerCase()));
@@ -43,12 +49,11 @@ export default function AnimatedText({
 
   return (
     <Component
+      ref={containerRef}
       className={className}
       variants={containerVariants}
       initial="hidden"
-      {...(immediate
-        ? { animate: ready ? 'visible' : 'hidden' }
-        : { whileInView: 'visible', viewport: VIEWPORT_ONCE })}
+      animate={shouldReveal ? 'visible' : 'hidden'}
     >
       {words.map((word, index) => {
         const cleanWord = word.replace(/[.,!?]/g, '').toLowerCase();
