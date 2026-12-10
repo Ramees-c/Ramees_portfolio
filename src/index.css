@@ -48,13 +48,13 @@
 
 /* Cross-browser mobile viewport & aspect-ratio fallbacks */
 .hero-canvas {
-  min-height: max(640px, 100vh);
-  min-height: max(640px, 100svh);
+  min-height: min(100vh, 980px);
+  min-height: min(100svh, 980px);
 }
 
 .hero-portrait-frame {
-  max-height: 64vh;
-  max-height: 64svh;
+  max-height: min(64vh, 560px);
+  max-height: min(64svh, 560px);
 }
 
 .hero-bg-wordmark {
@@ -66,21 +66,9 @@
 }
 
 @media (min-width: 768px) {
-  .hero-canvas {
-    min-height: 92vh;
-    min-height: 92svh;
-  }
-
   .hero-portrait-frame {
-    max-height: 76vh;
-    max-height: 76svh;
-  }
-}
-
-@media (min-width: 1024px) {
-  .hero-canvas {
-    min-height: 95vh;
-    min-height: 95svh;
+    max-height: min(76vh, 660px);
+    max-height: min(76svh, 660px);
   }
 }
 
@@ -145,21 +133,21 @@
 }
 
 .service-stack-gap {
-  margin-bottom: 24vh;
-  margin-bottom: 24svh;
+  margin-bottom: clamp(110px, 22vh, 200px);
+  margin-bottom: clamp(110px, 22svh, 200px);
 }
 
 @media (min-width: 640px) {
   .service-stack-gap {
-    margin-bottom: 30vh;
-    margin-bottom: 30svh;
+    margin-bottom: clamp(140px, 26vh, 240px);
+    margin-bottom: clamp(140px, 26svh, 240px);
   }
 }
 
 @media (min-width: 768px) {
   .service-stack-gap {
-    margin-bottom: 36vh;
-    margin-bottom: 36svh;
+    margin-bottom: clamp(160px, 30vh, 280px);
+    margin-bottom: clamp(160px, 30svh, 280px);
   }
 }
 

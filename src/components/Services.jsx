@@ -183,7 +183,7 @@ function ServiceStackCardDesktop({
   const markerRef = useRef(null);
   const { scrollYProgress: rawEnterProgress } = useScroll({
     target: markerRef,
-    offset: ['start 98%', 'start 28%'],
+    offset: ['start 92%', 'start 220px'],
   });
 
   const smoothEnter = useSpring(rawEnterProgress, {
@@ -281,7 +281,7 @@ function ServicesDesktopStack({
   const stackRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: stackRef,
-    offset: ['start 12%', 'end 78%'],
+    offset: ['start 84px', 'end 800px'],
   });
 
   const smoothStackProgress = useSpring(scrollYProgress, {
@@ -291,7 +291,7 @@ function ServicesDesktopStack({
   });
 
   return (
-    <div ref={stackRef} className="relative pb-12 sm:pb-20 md:pb-28">
+    <div ref={stackRef} className="relative pb-12 sm:pb-24 md:pb-40">
       {servicesData.map((service, index) => (
         <ServiceStackCardDesktop
           key={service.id}
@@ -373,7 +373,7 @@ export default function Services() {
             setTappedId={setTappedId}
           />
         ) : (
-          <div className="relative pb-12 sm:pb-20 md:pb-28">
+          <div className="relative pb-12 sm:pb-24 md:pb-40">
             {servicesData.map((service, index) => (
               <ServiceStackCardLite
                 key={service.id}
