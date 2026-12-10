@@ -1,7 +1,7 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Layers, ShieldCheck, Cpu, Code2 } from "lucide-react";
-import aboutPortrait from "../assets/images/about-portrait.jpg";
+import aboutPortrait from "../assets/images/about-portrait.png";
 import AnimatedText from "./AnimatedText";
 import { SPRING_SNAPPY, fadeUp } from "../utils/motionVariants";
 import { useReliableInView } from "../hooks/useReliableInView";
@@ -37,6 +37,7 @@ export default function Experience() {
   const isEyebrowVisible = useReliableInView(eyebrowRef);
   const isPortraitRevealed = useReliableInView(portraitRef);
   const isBioVisible = useReliableInView(bioRef);
+  const [curtainDone, setCurtainDone] = useState(false);
 
   return (
     <section
@@ -93,7 +94,7 @@ export default function Experience() {
                   initial={false}
                   animate={isPortraitRevealed ? { scale: 1 } : { scale: 1.08 }}
                   transition={{ duration: 1.7, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-0 will-change-transform"
+                  className="absolute inset-0"
                 >
                   <img
                     src={aboutPortrait}
@@ -105,13 +106,16 @@ export default function Experience() {
                 </motion.div>
 
                 {/* Top-to-Bottom Curtain Overlay (GPU transform avoids IntersectionObserver clip-path blocking) */}
-                {!prefersReducedMotion && (
+                {!prefersReducedMotion && !curtainDone && (
                   <motion.div
                     aria-hidden="true"
                     initial={{ y: "0%" }}
                     animate={isPortraitRevealed ? { y: "100%" } : { y: "0%" }}
                     transition={{ duration: 1.45, ease: [0.16, 1, 0.3, 1] }}
-                    className="pointer-events-none absolute inset-0 z-10 bg-[#101010] will-change-transform"
+                    onAnimationComplete={() => {
+                      if (isPortraitRevealed) setCurtainDone(true);
+                    }}
+                    className="pointer-events-none absolute inset-0 z-10 bg-[#101010]"
                   >
                     <motion.div
                       initial={{ opacity: 0 }}
@@ -135,11 +139,9 @@ export default function Experience() {
 
           {/* Center Rotating Starburst Graphic */}
           <div className="hidden lg:flex lg:col-span-1 justify-center pt-8">
-            <motion.svg
-              animate={{ rotate: 360 }}
-              transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+            <svg
               viewBox="0 0 64 64"
-              className="w-12 h-12 text-[#CFCFCF]"
+              className="w-12 h-12 text-[#CFCFCF] animate-[spin_18s_linear_infinite]"
               fill="none"
               stroke="currentColor"
               strokeWidth="2.5"
@@ -149,7 +151,7 @@ export default function Experience() {
               <line x1="6" y1="32" x2="58" y2="32" />
               <line x1="13" y1="13" x2="51" y2="51" />
               <line x1="51" y1="13" x2="13" y2="51" />
-            </motion.svg>
+            </svg>
           </div>
 
           {/* Right Bio & Deep Content */}

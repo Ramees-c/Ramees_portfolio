@@ -135,7 +135,7 @@ export default function Projects() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 bg-[#101010]/80 backdrop-blur-sm flex items-center justify-center p-3 pt-16 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 bg-[#101010]/90 md:bg-[#101010]/80 md:backdrop-blur-sm flex items-center justify-center p-3 pt-16 sm:p-6 overflow-y-auto"
           >
             <button
               type="button"
@@ -164,6 +164,7 @@ export default function Projects() {
                 <img
                   src={selectedProject.image}
                   alt={selectedProject.alt}
+                  decoding="async"
                   className="project-modal-media w-auto h-auto max-w-full block mx-auto"
                 />
               </div>

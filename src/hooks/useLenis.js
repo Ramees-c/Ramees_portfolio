@@ -2,18 +2,25 @@ import { useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 
 /**
- * Initializes Lenis smooth scrolling on desktop/touch while respecting
- * prefers-reduced-motion and cleaning up cleanly on unmount.
+ * Initializes Lenis smooth scrolling on desktop fine-pointer devices while
+ * keeping native scrolling untouched on mobile/touch devices and respecting
+ * prefers-reduced-motion.
  */
 export function useLenis() {
   const lenisRef = useRef(null);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    if (typeof window === 'undefined') return undefined;
 
-    if (prefersReducedMotion) return undefined;
+    const prefersReducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    )?.matches;
+
+    const isTouchOrSmallViewport =
+      window.matchMedia?.('(hover: none) and (pointer: coarse)')?.matches ||
+      window.innerWidth < 768;
+
+    if (prefersReducedMotion || isTouchOrSmallViewport) return undefined;
 
     const lenis = new Lenis({
       duration: 1.05,

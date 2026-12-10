@@ -31,6 +31,7 @@ export default function Navbar({ onOpenMenu, isMenuOpen, ready = true }) {
   }, []);
 
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
     const sectionIds = ['hero', 'about', 'tech-stack', 'services', 'projects', 'contact'];
     const observers = [];
 
@@ -64,7 +65,7 @@ export default function Navbar({ onOpenMenu, isMenuOpen, ready = true }) {
       transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
       className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-300 ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-md text-[#101010] border-b border-[#E6E6E6]'
+          ? 'bg-white/[0.97] md:bg-white/95 md:backdrop-blur-md text-[#101010] border-b border-[#E6E6E6]'
           : 'bg-transparent text-white border-b border-white/15'
       }`}
     >

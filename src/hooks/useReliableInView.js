@@ -1,10 +1,42 @@
 import { useEffect, useState } from 'react';
 import { useInView, useReducedMotion } from 'motion/react';
 
+const pendingCallbacks = new Set();
+let rafId = null;
+let listenersAttached = false;
+
+function runPendingChecks() {
+  rafId = null;
+  pendingCallbacks.forEach((cb) => cb());
+}
+
+function scheduleSharedCheck() {
+  if (rafId !== null || pendingCallbacks.size === 0) return;
+  rafId = window.requestAnimationFrame(runPendingChecks);
+}
+
+function attachSharedListeners() {
+  if (listenersAttached || typeof window === 'undefined') return;
+  listenersAttached = true;
+  window.addEventListener('scroll', scheduleSharedCheck, { passive: true });
+  window.addEventListener('resize', scheduleSharedCheck, { passive: true });
+}
+
+function detachSharedListenersIfEmpty() {
+  if (!listenersAttached || pendingCallbacks.size > 0) return;
+  listenersAttached = false;
+  if (rafId !== null) {
+    window.cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+  window.removeEventListener('scroll', scheduleSharedCheck);
+  window.removeEventListener('resize', scheduleSharedCheck);
+}
+
 /**
  * Reliable one-shot in-view detector for Motion scroll reveals.
- * Combines Motion's IntersectionObserver with a rAF/scroll fallback so
- * elements never remain stuck hidden on mobile browsers, webviews, or jumps.
+ * Shares a single passive scroll/resize listener across all active sections
+ * so elements never remain stuck hidden without spamming mobile scroll handlers.
  */
 export function useReliableInView(ref, { disabled = false, amount = 'some' } = {}) {
   const prefersReducedMotion = useReducedMotion();
@@ -19,8 +51,6 @@ export function useReliableInView(ref, { disabled = false, amount = 'some' } = {
       return undefined;
     }
 
-    let rafId = null;
-
     const checkVisibility = () => {
       const el = ref.current;
       if (!el) return;
@@ -32,27 +62,17 @@ export function useReliableInView(ref, { disabled = false, amount = 'some' } = {
       }
     };
 
-    const scheduleCheck = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = null;
-        checkVisibility();
-      });
-    };
+    pendingCallbacks.add(checkVisibility);
+    attachSharedListeners();
 
     const initialRaf = window.requestAnimationFrame(checkVisibility);
     const timer = window.setTimeout(checkVisibility, 250);
-    window.addEventListener('scroll', scheduleCheck, { passive: true });
-    window.addEventListener('resize', scheduleCheck, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(initialRaf);
       window.clearTimeout(timer);
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
-      window.removeEventListener('scroll', scheduleCheck);
-      window.removeEventListener('resize', scheduleCheck);
+      pendingCallbacks.delete(checkVisibility);
+      detachSharedListenersIfEmpty();
     };
   }, [ref, disabled, prefersReducedMotion, isInView, fallbackRevealed]);
 

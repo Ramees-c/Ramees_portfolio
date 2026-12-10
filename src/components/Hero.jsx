@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowUpRight, Mail } from "lucide-react";
 import {
   FaGithub,
@@ -9,9 +9,14 @@ import {
 import heroPortrait from "../assets/images/hero-portrait.png";
 import { EASE_EDITORIAL, SPRING_SNAPPY } from "../utils/motionVariants";
 import { scrollToTarget } from "../hooks/useLenis";
+import { useIsDesktop } from "../hooks/useIsDesktop";
 
 export default function Hero({ ready = true }) {
   const heroRef = useRef(null);
+  const isDesktop = useIsDesktop();
+  const prefersReducedMotion = useReducedMotion();
+  const enableParallax = isDesktop && !prefersReducedMotion;
+
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
@@ -50,7 +55,7 @@ export default function Hero({ ready = true }) {
             <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
               <div className="@container w-full">
                 <motion.div
-                  style={{ y: bgTextY }}
+                  style={enableParallax ? { y: bgTextY } : undefined}
                   initial={{ opacity: 0, scale: 1.04 }}
                   animate={
                     ready
@@ -58,7 +63,7 @@ export default function Hero({ ready = true }) {
                       : { opacity: 0, scale: 1.04 }
                   }
                   transition={{ duration: 0.95, ease: EASE_EDITORIAL }}
-                  className="flex justify-center will-change-transform"
+                  className="flex justify-center"
                 >
                   <span className="hero-bg-wordmark font-extrabold uppercase tracking-[0.04em] -mr-[0.04em] leading-none text-white/[0.14] whitespace-nowrap">
                     RAMEES
@@ -71,8 +76,8 @@ export default function Hero({ ready = true }) {
 
         {/* Central Portrait Image (Anchored to Bottom Across All Screens) */}
         <motion.div
-          style={{ y: portraitY }}
-          className="absolute inset-x-0 bottom-0 mx-auto w-[88%] max-w-[380px] sm:w-[74%] sm:max-w-[410px] md:w-[46%] md:max-w-[400px] lg:w-[42%] lg:max-w-[480px] xl:max-w-[510px] z-10 pointer-events-none will-change-transform"
+          style={enableParallax ? { y: portraitY } : undefined}
+          className="absolute inset-x-0 bottom-0 mx-auto w-[88%] max-w-[380px] sm:w-[74%] sm:max-w-[410px] md:w-[46%] md:max-w-[400px] lg:w-[42%] lg:max-w-[480px] xl:max-w-[510px] z-10 pointer-events-none"
         >
           <motion.div
             initial={{ opacity: 0, y: 36, scale: 0.97 }}
@@ -82,7 +87,7 @@ export default function Hero({ ready = true }) {
                 : { opacity: 0, y: 36, scale: 0.97 }
             }
             transition={{ duration: 0.9, delay: 0.1, ease: EASE_EDITORIAL }}
-            className="hero-portrait-frame relative aspect-[5/6] w-full overflow-hidden will-change-transform"
+            className="hero-portrait-frame relative aspect-[5/6] w-full overflow-hidden"
           >
             <img
               src={heroPortrait}
@@ -90,7 +95,7 @@ export default function Hero({ ready = true }) {
               loading="eager"
               fetchPriority="high"
               decoding="async"
-              className="absolute inset-0 w-full h-full object-cover object-top drop-shadow-2xl"
+              className="absolute inset-0 w-full h-full object-cover object-top md:drop-shadow-2xl"
             />
           </motion.div>
         </motion.div>
@@ -150,7 +155,7 @@ export default function Hero({ ready = true }) {
                     whileHover={{ y: -2, scale: 1.08 }}
                     whileTap={{ scale: 0.92 }}
                     transition={SPRING_SNAPPY}
-                    className="w-8 h-8 rounded-full border border-white/25 bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white hover:text-[#F4511E] active:bg-white active:text-[#F4511E] transition-colors duration-200"
+                    className="w-8 h-8 rounded-full border border-white/25 bg-white/15 md:bg-white/10 md:backdrop-blur-sm flex items-center justify-center text-white hover:bg-white hover:text-[#F4511E] active:bg-white active:text-[#F4511E] transition-colors duration-200"
                   >
                     <Icon className="w-3.5 h-3.5" />
                   </motion.a>
@@ -171,7 +176,7 @@ export default function Hero({ ready = true }) {
                   delay: 0.22,
                   ease: EASE_EDITORIAL,
                 }}
-                className="block text-[11px] sm:text-xs md:text-sm font-semibold tracking-wider text-white/95 mb-1 drop-shadow-xs"
+                className="block text-[11px] sm:text-xs md:text-sm font-semibold tracking-wider text-white/95 mb-1 [text-shadow:0_1px_2px_rgba(0,0,0,0.18)]"
               >
                 KANNUR, KERALA · ©2026
               </motion.span>
@@ -184,7 +189,7 @@ export default function Hero({ ready = true }) {
                     delay: 0.16,
                     ease: EASE_EDITORIAL,
                   }}
-                  className="text-[clamp(2.5rem,12.5vw,4.5rem)] md:text-[clamp(3.25rem,7.2vw,7.25rem)] font-black uppercase editorial-heading text-white drop-shadow-sm"
+                  className="text-[clamp(2.5rem,12.5vw,4.5rem)] md:text-[clamp(3.25rem,7.2vw,7.25rem)] font-black uppercase editorial-heading text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.18)]"
                 >
                   RAMEES C
                 </motion.h1>

@@ -42,7 +42,7 @@ export default function MobileMenu({ isOpen, onClose }) {
       if (pendingTargetRef.current) {
         const target = pendingTargetRef.current;
         pendingTargetRef.current = null;
-        scrollToTarget(target);
+        window.requestAnimationFrame(() => scrollToTarget(target));
       }
     };
   }, [isOpen]);
@@ -59,10 +59,10 @@ export default function MobileMenu({ isOpen, onClose }) {
           role="dialog"
           aria-modal="true"
           aria-label="Full Screen Navigation"
-          initial={{ clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.9 }}
-          animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
-          exit={{ clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.9 }}
-          transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+          initial={{ opacity: 0, y: '-4%' }}
+          animate={{ opacity: 1, y: '0%' }}
+          exit={{ opacity: 0, y: '-4%' }}
+          transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
           className="fixed inset-0 z-50 bg-[#101010] text-white flex flex-col overflow-hidden"
         >
           {/* Top Bar */}

@@ -10,6 +10,7 @@ import AnimatedText from './AnimatedText';
 import { servicesData } from '../data/services';
 import { EASE_EDITORIAL, fadeUp } from '../utils/motionVariants';
 import { useReliableInView } from '../hooks/useReliableInView';
+import { useIsDesktop } from '../hooks/useIsDesktop';
 
 const CARD_THEMES = [
   {
@@ -50,7 +51,126 @@ const CARD_THEMES = [
   },
 ];
 
-function ServiceStackCard({
+function ServiceCardInner({ service, index, total, theme, isActive }) {
+  return (
+    <>
+      {/* Stepped Header Strip (remains visible in stacked deck) */}
+      <div
+        className={`px-4 sm:px-6 md:px-8 h-9 sm:h-10 md:h-11 border-b flex items-center justify-between gap-4 ${theme.headerBorder}`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            className={`w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0 transition-transform duration-300 ${
+              isActive ? 'scale-125' : ''
+            }`}
+          />
+          <span className="text-[11px] font-bold tracking-widest shrink-0">
+            {service.id}
+          </span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider truncate opacity-75">
+            {service.title}
+          </span>
+        </div>
+
+        <span className="text-[10px] font-bold uppercase tracking-widest opacity-50 shrink-0">
+          0{index + 1} / 0{total}
+        </span>
+      </div>
+
+      {/* Card Content Grid */}
+      <div className="p-4 sm:p-6 md:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 md:gap-8 lg:gap-10 items-center">
+        {/* Left: Title, Description & Tags */}
+        <div className="md:col-span-6 lg:col-span-6 space-y-3 sm:space-y-4">
+          <h3
+            className={`text-lg sm:text-2xl lg:text-3xl font-extrabold uppercase tracking-tight leading-tight transition-colors duration-300 ${
+              isActive
+                ? 'text-[#F4511E]'
+                : 'group-hover:text-[#F4511E] group-active:text-[#F4511E]'
+            }`}
+          >
+            {service.title}
+          </h3>
+
+          <p className={`text-xs sm:text-sm leading-relaxed max-w-lg ${theme.descText}`}>
+            {service.description}
+          </p>
+
+          <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-0.5">
+            {service.tags.map((tag) => (
+              <span
+                key={tag}
+                className={`px-2.5 py-1 text-[10px] sm:text-[11px] font-medium rounded-sm border ${theme.tag}`}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Editorial Image Frame */}
+        <div className="md:col-span-6 lg:col-span-6">
+          <div
+            className={`service-image-frame relative aspect-[16/9] md:aspect-[16/10] max-h-[175px] sm:max-h-[220px] md:max-h-[290px] lg:max-h-[340px] w-full overflow-hidden rounded-md border ${theme.imageWrap}`}
+          >
+            <img
+              src={service.image}
+              alt={service.alt}
+              loading="lazy"
+              decoding="async"
+              className={`w-full h-full object-cover transition-transform duration-500 ease-out ${
+                isActive ? 'scale-105' : 'scale-100'
+              }`}
+            />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ServiceStackCardLite({
+  service,
+  index,
+  total,
+  isActive,
+  onTapToggle,
+}) {
+  const cardRef = useRef(null);
+  const isVisible = useReliableInView(cardRef);
+  const isLast = index === total - 1;
+  const theme = CARD_THEMES[index % CARD_THEMES.length];
+
+  return (
+    <div
+      ref={cardRef}
+      style={{
+        '--stack-index': index,
+        zIndex: index + 1,
+      }}
+      className={`sticky top-[calc(68px+var(--stack-index)*24px)] sm:top-[calc(76px+var(--stack-index)*32px)] md:top-[calc(84px+var(--stack-index)*40px)] ${
+        isLast ? '' : 'service-stack-gap'
+      }`}
+    >
+      <motion.article
+        onClick={onTapToggle}
+        initial={{ opacity: 0, y: 18 }}
+        animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+        transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
+        className={`group relative rounded-lg border overflow-hidden transition-shadow duration-300 ${theme.surface} ${theme.shadow}`}
+      >
+        <ServiceCardInner
+          service={service}
+          index={index}
+          total={total}
+          theme={theme}
+          isActive={isActive}
+        />
+      </motion.article>
+    </div>
+  );
+}
+
+function ServiceStackCardDesktop({
   service,
   index,
   total,
@@ -59,7 +179,6 @@ function ServiceStackCard({
   onHoverStart,
   onHoverEnd,
   onTapToggle,
-  prefersReducedMotion,
 }) {
   const markerRef = useRef(null);
   const { scrollYProgress: rawEnterProgress } = useScroll({
@@ -76,7 +195,6 @@ function ServiceStackCard({
   const enterY = useTransform(smoothEnter, [0, 1], [40, 0]);
   const enterScale = useTransform(smoothEnter, [0, 1], [0.975, 1]);
   const enterOpacity = useTransform(smoothEnter, [0, 1], [0.88, 1]);
-  const imageScale = useTransform(smoothEnter, [0, 1], [1.08, 1]);
 
   const isLast = index === total - 1;
   const startCover = Math.min(index * 0.34, 0.95);
@@ -103,7 +221,6 @@ function ServiceStackCard({
 
   return (
     <>
-      {/* Non-sticky flow marker for smooth bidirectional arrival progress */}
       <div
         ref={markerRef}
         aria-hidden="true"
@@ -121,25 +238,19 @@ function ServiceStackCard({
       >
         <motion.div
           style={
-            index > 0 && !prefersReducedMotion
+            index > 0
               ? { y: enterY, scale: enterScale, opacity: enterOpacity }
               : undefined
           }
-          className="will-change-transform"
         >
           <motion.article
             onMouseEnter={onHoverStart}
             onMouseLeave={onHoverEnd}
             onClick={onTapToggle}
-            style={
-              !isLast && !prefersReducedMotion
-                ? { scale: stackScale, y: stackY }
-                : undefined
-            }
-            className={`group relative rounded-lg border overflow-hidden origin-top transition-shadow duration-300 will-change-transform ${theme.surface} ${theme.shadow}`}
+            style={!isLast ? { scale: stackScale, y: stackY } : undefined}
+            className={`group relative rounded-lg border overflow-hidden origin-top transition-shadow duration-300 ${theme.surface} ${theme.shadow}`}
           >
-            {/* Subtle dimming veil as upper cards stack over this card */}
-            {!isLast && !prefersReducedMotion && (
+            {!isLast && (
               <motion.div
                 aria-hidden="true"
                 style={{ opacity: dimOpacity }}
@@ -147,85 +258,13 @@ function ServiceStackCard({
               />
             )}
 
-            {/* Stepped Header Strip (remains visible in stacked deck) */}
-            <div
-              className={`px-4 sm:px-6 md:px-8 h-9 sm:h-10 md:h-11 border-b flex items-center justify-between gap-4 ${theme.headerBorder}`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0 transition-transform duration-300 ${
-                    isActive ? 'scale-125' : ''
-                  }`}
-                />
-                <span className="text-[11px] font-bold tracking-widest shrink-0">
-                  {service.id}
-                </span>
-                <span className="text-[11px] font-semibold uppercase tracking-wider truncate opacity-75">
-                  {service.title}
-                </span>
-              </div>
-
-              <span className="text-[10px] font-bold uppercase tracking-widest opacity-50 shrink-0">
-                0{index + 1} / 0{total}
-              </span>
-            </div>
-
-            {/* Card Content Grid */}
-            <div className="p-4 sm:p-6 md:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 md:gap-8 lg:gap-10 items-center">
-              {/* Left: Title, Description & Tags */}
-              <div className="md:col-span-6 lg:col-span-6 space-y-3 sm:space-y-4">
-                <h3
-                  className={`text-lg sm:text-2xl lg:text-3xl font-extrabold uppercase tracking-tight leading-tight transition-colors duration-300 ${
-                    isActive
-                      ? 'text-[#F4511E]'
-                      : 'group-hover:text-[#F4511E] group-active:text-[#F4511E]'
-                  }`}
-                >
-                  {service.title}
-                </h3>
-
-                <p className={`text-xs sm:text-sm leading-relaxed max-w-lg ${theme.descText}`}>
-                  {service.description}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-0.5">
-                  {service.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className={`px-2.5 py-1 text-[10px] sm:text-[11px] font-medium rounded-sm border ${theme.tag}`}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right: Editorial Image Frame */}
-              <div className="md:col-span-6 lg:col-span-6">
-                <div
-                  className={`service-image-frame relative aspect-[16/9] md:aspect-[16/10] max-h-[175px] sm:max-h-[220px] md:max-h-[290px] lg:max-h-[340px] w-full overflow-hidden rounded-md border ${theme.imageWrap}`}
-                >
-                  <motion.div
-                    style={
-                      !prefersReducedMotion && index > 0
-                        ? { scale: imageScale }
-                        : undefined
-                    }
-                    className="absolute inset-0 w-full h-full will-change-transform"
-                  >
-                    <motion.img
-                      src={service.image}
-                      alt={service.alt}
-                      loading="lazy"
-                      decoding="async"
-                      animate={{ scale: isActive ? 1.05 : 1 }}
-                      transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
-                      className="w-full h-full object-cover"
-                    />
-                  </motion.div>
-                </div>
-              </div>
-            </div>
+            <ServiceCardInner
+              service={service}
+              index={index}
+              total={total}
+              theme={theme}
+              isActive={isActive}
+            />
           </motion.article>
         </motion.div>
       </div>
@@ -233,14 +272,13 @@ function ServiceStackCard({
   );
 }
 
-export default function Services() {
-  const [hoveredId, setHoveredId] = useState(null);
-  const [tappedId, setTappedId] = useState(null);
-  const headerRef = useRef(null);
+function ServicesDesktopStack({
+  hoveredId,
+  tappedId,
+  setHoveredId,
+  setTappedId,
+}) {
   const stackRef = useRef(null);
-  const isHeaderVisible = useReliableInView(headerRef);
-  const prefersReducedMotion = useReducedMotion();
-
   const { scrollYProgress } = useScroll({
     target: stackRef,
     offset: ['start 12%', 'end 78%'],
@@ -251,6 +289,36 @@ export default function Services() {
     damping: 24,
     mass: 0.7,
   });
+
+  return (
+    <div ref={stackRef} className="relative pb-12 sm:pb-20 md:pb-28">
+      {servicesData.map((service, index) => (
+        <ServiceStackCardDesktop
+          key={service.id}
+          service={service}
+          index={index}
+          total={servicesData.length}
+          stackProgress={smoothStackProgress}
+          isActive={hoveredId === service.id || tappedId === service.id}
+          onHoverStart={() => setHoveredId(service.id)}
+          onHoverEnd={() => setHoveredId(null)}
+          onTapToggle={() =>
+            setTappedId((prev) => (prev === service.id ? null : service.id))
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+export default function Services() {
+  const [hoveredId, setHoveredId] = useState(null);
+  const [tappedId, setTappedId] = useState(null);
+  const headerRef = useRef(null);
+  const isHeaderVisible = useReliableInView(headerRef);
+  const prefersReducedMotion = useReducedMotion();
+  const isDesktop = useIsDesktop();
+  const useDesktopStack = isDesktop && !prefersReducedMotion;
 
   return (
     <section
@@ -297,24 +365,29 @@ export default function Services() {
         </div>
 
         {/* Sticky Layered Stacking Cards */}
-        <div ref={stackRef} className="relative pb-12 sm:pb-20 md:pb-28">
-          {servicesData.map((service, index) => (
-            <ServiceStackCard
-              key={service.id}
-              service={service}
-              index={index}
-              total={servicesData.length}
-              stackProgress={smoothStackProgress}
-              isActive={hoveredId === service.id || tappedId === service.id}
-              onHoverStart={() => setHoveredId(service.id)}
-              onHoverEnd={() => setHoveredId(null)}
-              onTapToggle={() =>
-                setTappedId((prev) => (prev === service.id ? null : service.id))
-              }
-              prefersReducedMotion={Boolean(prefersReducedMotion)}
-            />
-          ))}
-        </div>
+        {useDesktopStack ? (
+          <ServicesDesktopStack
+            hoveredId={hoveredId}
+            tappedId={tappedId}
+            setHoveredId={setHoveredId}
+            setTappedId={setTappedId}
+          />
+        ) : (
+          <div className="relative pb-12 sm:pb-20 md:pb-28">
+            {servicesData.map((service, index) => (
+              <ServiceStackCardLite
+                key={service.id}
+                service={service}
+                index={index}
+                total={servicesData.length}
+                isActive={tappedId === service.id}
+                onTapToggle={() =>
+                  setTappedId((prev) => (prev === service.id ? null : service.id))
+                }
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

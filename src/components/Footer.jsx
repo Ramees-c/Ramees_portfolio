@@ -34,9 +34,6 @@ export default function Footer() {
               Full Stack Developer building scalable, responsive, and
               user-friendly websites and web applications.
             </p>
-            <p className="text-xs text-[#777777]">
-              Languages: English · Malayalam · Hindi
-            </p>
           </div>
 
           <div className="lg:col-span-5 flex flex-col lg:items-end space-y-1">
